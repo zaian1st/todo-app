@@ -217,3 +217,30 @@ Static/local only, same machine. Nothing deployed, nothing committed.
 **Regressions:** none found. No new sinks, network APIs or dependencies in `src/`; workflow keeps `permissions: contents: read`, `persist-credentials: false`, no `pull_request_target`.
 
 **Verdict:** safe to publish to the public repo: **yes**. Open items: zaian enables GitHub security settings right after the first push (F-6); first CI run must show Gitleaks and CodeQL green (F-1 live confirmation, qa-engineer); post-deploy header check (SR-8/9/10, C-6/C-7).
+
+## 9. Live check (GitHub Pages)
+
+2026-12-02, security-engineer (Ali Baba). Target: `https://zaian1st.github.io/todo-app/` (zaian's own demo), deployed from `main` 244f33a (confirmed with `git ls-remote`) by "Deploy to GitHub Pages". **Passive only:** plain GET/HEAD with curl on the site and its own assets, plus one headless Chromium session (Playwright from the local repo). No scanners, fuzzing, load or attacks.
+
+**Response headers sent by GitHub Pages** (HTML and assets): `strict-transport-security: max-age=31556952`, `cache-control: max-age=600`, `access-control-allow-origin: *`, `content-type` correct per file, plus CDN headers (`server: GitHub.com`, `via: 1.1 varnish`, `x-github-*`, `x-fastly-*`). **Not sent:** `Content-Security-Policy` header (so no `frame-ancestors`), `X-Content-Type-Options`, `Referrer-Policy` header, `Permissions-Policy`, `Cross-Origin-Opener-Policy`. `access-control-allow-origin: *` is the GitHub Pages default and harmless here (public static files, no credentials or user data on the server).
+
+| Check | Result |
+|---|---|
+| Page | `GET /todo-app/` -> 200 `text/html`. `/todo-app` -> 301 to `/todo-app/`. |
+| HTTPS | `http://zaian1st.github.io/todo-app/` -> 301 to `https://...`; HSTS on every HTTPS response. |
+| Assets | `/todo-app/assets/index-jeDtmvCS.js`, `/todo-app/assets/index-BFcPva2s.css`, `/todo-app/favicon.svg` -> 200 with correct types. Base path `/todo-app/` correct in `index.html`. |
+| Source maps | `*.js.map`, `*.css.map` -> 404; no `sourceMappingURL` in either asset. |
+| Unexpected files | `.git/`, `.git/HEAD`, `.git/config`, `package.json`, `package-lock.json`, `vite.config.ts`, `src/main.ts`, `.env`, `README.md`, `docs/`, `.github/workflows/ci.yml`, `assets/` listing -> all 404 (GitHub default 404 page). Only `/todo-app/_headers` -> 200 (`application/octet-stream`, 880 bytes): the Cloudflare headers file copied from `public/`. Harmless (same content as the public repo, no secrets) but has no effect on GitHub Pages (Info, optional: drop it from the Pages artifact). |
+| CSP meta | Served `<meta http-equiv="Content-Security-Policy">` is byte-exact to the build CSP in `vite.config.ts` (8 directives incl. `require-trusted-types-for 'script'`), checked in the browser. `<meta name="referrer" content="no-referrer">` present. |
+| Third-party content | No `http(s)://` URLs in the JS, no `url()`/`@import` in the CSS. Browser session requested only `https://zaian1st.github.io`. |
+| Browser (Chromium) | App renders; adding a task shows it; it persists after reload. No CSP or Trusted Types violations from the app. The only violation/console error was from the test's own deliberate probe (`insertAdjacentHTML` -> `TypeError`, blocked), which proves Trusted Types is enforced. Fresh browser context, nothing left behind. |
+
+**Mapping**
+
+| ID | Result |
+|---|---|
+| SR-8 / C-7 | **Accepted risk (GitHub Pages).** Path on the shared origin `zaian1st.github.io`, not a dedicated origin. Threat-model RR-5, risk register #23; expires 2026-12-09. |
+| SR-9 / C-6 | **Partial; rest accepted risk (GitHub Pages).** Pass: CSP (via meta, exact, Trusted Types enforced), HSTS (host default), referrer policy (via meta), HTTP->HTTPS. Missing, accepted: `frame-ancestors` (cannot be set in meta), nosniff, Permissions-Policy, COOP (risk register #23/#24, threat-model RR-5; RR-2 clickjacking applies for the demo week). |
+| SR-10 | **Pass.** HTTPS only with 301 redirect and HSTS; no third-party requests at runtime. |
+
+**New findings:** none above Info. Regressions: none. Re-check C-6/C-7 if the app moves to Cloudflare Pages; confirm the Pages site is taken down by 2026-12-09.
