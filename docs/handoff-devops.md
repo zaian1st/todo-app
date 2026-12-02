@@ -28,3 +28,12 @@
 
 ## Definition of done for the next step
 - zaian creates the public repo, pushes, enables the settings in `docs/05-deploy-plan.md` section 5, gives explicit OK, then connects Cloudflare Pages per section 3; Ali Baba runs the section 6 checks.
+
+## Round 3: GitHub Pages
+[status: done]
+- Decision: zaian chose GitHub Pages (https://zaian1st.github.io/todo-app/) as a 1-week demo, live 2026-12-02, takedown by 2026-12-09. Accepted risks: shared origin (SR-8 deviation) and no response headers (RR-2); recorded as risk register #23 and #24 and RR-5.
+- Added `.github/workflows/deploy-pages.yml`: `workflow_run` on "todo-app CI" (completed, success, push, branch main) plus `workflow_dispatch`; checks out the CI-validated `head_sha`; `permissions: {}` at top, `contents: read` on build, `pages: write` + `id-token: write` on deploy only; environment `github-pages`; concurrency group `pages`; `npm ci --ignore-scripts`. Actions pinned by SHA, verified with `git ls-remote`: configure-pages v5.0.0, upload-pages-artifact v4.0.0, deploy-pages v4.0.5; checkout and setup-node reuse the CI pins.
+- Base path: `npx vite build --base=/todo-app/` in the workflow only; `vite.config.ts` untouched, so dev, preview, `npm run build` and E2E stay at `/`.
+- Verified locally: Pages build has /todo-app/ asset and favicon paths and the CSP meta; plain build has none; lint, unit tests (53) and build pass. E2E not re-run (unchanged config).
+- Not done (by instruction): no push, PR, repo settings or deploy. Coordinator must set Settings > Pages > Source = GitHub Actions, and the first deploy runs only after the PR merges and CI passes on main. Note: workflow_run workflows run from the default branch, so the workflow cannot be tested before merge.
+- Takedown: see `docs/05-deploy-plan.md` section 9.

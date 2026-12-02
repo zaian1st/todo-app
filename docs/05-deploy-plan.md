@@ -119,3 +119,25 @@ Free-plan limits (500 builds/month, 20,000 files, 25 MiB per file) are far above
 - `_headers` sets Cache-Control only on specific paths. Cloudflare joins same-named headers from multiple matching rules, so do not add Cache-Control to `/*`.
 - Keep `NODE_VERSION` set explicitly.
 - F-1: `gitleaks` and `codeql (javascript-typescript)` are in CI; add them to the required checks. F-6: `npm ci --ignore-scripts` is already used in CI.
+
+## 9. GitHub Pages (1-week demo, 2026-12-02 to 2026-12-09)
+
+Decision (zaian, 2026-12-02): host the demo at https://zaian1st.github.io/todo-app/ instead of Cloudflare Pages. It is live from 2026-12-02 and must be taken down by **2026-12-09**. Sections 2-4 and 6 (Cloudflare) do not apply to this demo; `public/_headers` stays in the repo (GitHub Pages ignores it) for a future Cloudflare move.
+
+How it deploys
+- Workflow `.github/workflows/deploy-pages.yml`. It runs only after the `todo-app CI` workflow completes successfully for a push to `main` (`workflow_run`), and builds that exact commit (`head_sha`). A manual redeploy is available through `workflow_dispatch` (main only).
+- Build: `npm ci --ignore-scripts`, then `npx vite build --base=/todo-app/`. The base path is passed only here, so `npm run dev`, `npm run preview`, `npm run build` and the Playwright E2E tests still serve at `/`.
+- Permissions: top-level `permissions: {}`; `contents: read` on the build job; `pages: write` and `id-token: write` on the deploy job only; environment `github-pages`; all actions pinned by full commit SHA.
+- One-time setting (zaian/coordinator): Settings > Pages > Source = "GitHub Actions".
+
+Take down (by 2026-12-09)
+1. Unpublish the site: `gh api -X DELETE repos/zaian1st/todo-app/pages` (or Settings > Pages > Unpublish site).
+2. Disable the workflow so it cannot republish: `gh workflow disable "Deploy to GitHub Pages"` (or delete `.github/workflows/deploy-pages.yml` through a PR).
+3. Verify: https://zaian1st.github.io/todo-app/ returns 404.
+Visitors' tasks live in their own browsers (localStorage) and are unaffected by takedown.
+
+Accepted risks (owner zaian, accepted 2026-12-02, expiry 2026-12-09; see risk register #23 and #24 in `docs/FINAL-SYSTEM-DESIGN.md`)
+- Shared origin `zaian1st.github.io` (SR-8 deviation): any other Pages site under this account could read this app's localStorage. zaian has no other Pages sites today; do not publish one while the demo is live.
+- GitHub Pages cannot set response headers: no `frame-ancestors` (clickjacking, RR-2), HSTS, COOP or Permissions-Policy. The CSP applies only through the build's `<meta>` tag.
+
+Post-deploy checks: GET the URL, confirm the HTML has the CSP `<meta>` and asset paths start with `/todo-app/`, and that the page loads and saves a task.
