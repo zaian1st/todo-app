@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <title>To-do</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body>
+    <main class="app">
+      <h1>To-do</h1>
+
+      <div id="banner" class="banner" role="alert" hidden>
+        <span id="banner-text"></span>
+        <button type="button" id="banner-dismiss" class="btn-link" data-focus="banner-dismiss">Dismiss</button>
+      </div>
+
+      <form id="add-form" class="add-form" autocomplete="off">
+        <label for="new-task" class="visually-hidden">New task</label>
+        <input id="new-task" data-focus="new-task" type="text" maxlength="200" placeholder="What needs doing?" enterkeyhint="done" />
+        <button type="submit" class="btn-primary" data-focus="add">Add</button>
+      </form>
+
+      <ul id="task-list" class="task-list"></ul>
+      <p id="empty" class="empty" hidden></p>
+
+      <div id="toolbar" class="toolbar" hidden>
+        <span id="count" class="count" aria-live="polite"></span>
+        <div class="filters" role="group" aria-label="Filter tasks">
+          <button type="button" class="filter" data-filter="all" data-focus="filter:all" aria-pressed="true">All</button>
+          <button type="button" class="filter" data-filter="active" data-focus="filter:active" aria-pressed="false">Active</button>
+          <button type="button" class="filter" data-filter="completed" data-focus="filter:completed" aria-pressed="false">Completed</button>
+        </div>
+        <button type="button" id="clear-completed" class="btn-link" data-focus="clear-completed" hidden>Clear completed</button>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <p>Saved only in this browser, not encrypted. Do not store passwords or secrets here. Clearing site data erases your tasks.</p>
+    </footer>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
