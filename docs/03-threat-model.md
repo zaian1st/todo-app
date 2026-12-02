@@ -136,6 +136,7 @@ Findings from T7 will be reported with CVSS, proof, impact, fix, owner and deadl
 | RR-2 | Clickjacking on GitHub Pages fallback, which cannot send `frame-ancestors` (T8). | Low | Accept, or choose Cloudflare Pages (recommended). |
 | RR-3 | Data loss from storage eviction/clearing (design R1). | Medium (availability) | Already owned by ux-frontend/Director; export/import in v1 must reuse the SR-6 validator. |
 | RR-4 | v2 sync, accounts or AI change this model completely (auth, API, server data, prompt injection). | n/a | New threat model required with ADR-002. |
+| RR-5 | GitHub Pages demo (2026-12-02 to 2026-12-09): shared origin `zaian1st.github.io` (any other Pages site of zaian's could read this localStorage, SR-8 deviation) and no response headers (RR-2 now applies: no `frame-ancestors`, HSTS, COOP). | Low | Accepted by zaian 2026-12-02, expires 2026-12-09 (risk register #23, #24). |
 
 ## 8. Handoff
 

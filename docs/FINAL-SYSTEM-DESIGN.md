@@ -246,6 +246,8 @@ Likelihood and impact: L / M / H. Ordered by severity.
 | 20 | gitleaks-action needs a license if the repo moves to an organisation | cost | L | L | Free for personal repos; switch to the Gitleaks CLI binary if moved | qa-engineer |
 | 21 | Custom domain added later expires or is taken over (SR-15) | security | L | M | Not planned; if added: auto-renew, registrar lock, remove DNS records on retirement | devops-mlops |
 | 22 | Edit commits on blur, so a click on another button during edit can be swallowed | tech | M | L | By design, documented; revisit in v1 UX polish | ux-frontend |
+| 23 | GitHub Pages shared origin `zaian1st.github.io`: any future Pages site of zaian's could read this app's localStorage (SR-8 deviation) | security | L | M | Demo only; zaian has no other Pages sites; none to be published while live; taken down by 2026-12-09 | zaian (accepted 2026-12-02, expires 2026-12-09) |
+| 24 | GitHub Pages cannot set headers: no `frame-ancestors` (clickjacking, RR-2), HSTS, COOP, Permissions-Policy; CSP only via `<meta>` | security | L | L | Demo only; app has no secrets or accounts; footer notice; taken down by 2026-12-09; Cloudflare `_headers` kept for any later move | zaian (accepted 2026-12-02, expires 2026-12-09) |
 
 ## 11. Cost estimate
 
